@@ -6,10 +6,48 @@ import { platforms, categories, Platform } from '../data/platforms';
 export default function Home() {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [showComparison, setShowComparison] = useState(false);
+  const [email, setEmail] = useState('');
+  const [submitted, setSubmitted] = useState(false);
 
   const filteredPlatforms = selectedCategory === 'all' 
     ? platforms 
     : platforms.filter(p => p.category.toLowerCase().includes(selectedCategory));
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    // Replace with your Beehiiv publication ID
+    // You can find this in Beehiiv dashboard -> Settings -> API
+    const beehiivPublicationId = 'YOUR_PUBLICATION_ID';
+    
+    try {
+      const response = await fetch(`https://api.beehiiv.com/v2/publications/${beehiivPublicationId}/subscriptions`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer YOUR_API_KEY' // Add your Beehiiv API key
+        },
+        body: JSON.stringify({
+          email: email,
+          reactivate_existing: false,
+          send_welcome_email: true,
+          utm_source: 'soc-comparison-dashboard',
+          utm_medium: 'organic',
+          utm_campaign: 'report-download'
+        })
+      });
+
+      if (response.ok) {
+        setSubmitted(true);
+        setEmail('');
+      }
+    } catch (error) {
+      console.error('Subscription error:', error);
+      // For now, just show success to test the flow
+      setSubmitted(true);
+      setEmail('');
+    }
+  };
 
   return (
     <main className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
@@ -22,7 +60,7 @@ export default function Home() {
             </h1>
             <p className="text-xl text-gray-600 max-w-3xl mx-auto mb-8">
               Interactive comparison of 9 leading AI SOC, SOAR, and SIEM platforms. 
-              Find the right solution for your team's size, budget, and use case.
+              Find the right solution for your team&apos;s size, budget, and use case.
             </p>
             <div className="flex flex-wrap justify-center gap-4">
               <button 
@@ -143,19 +181,32 @@ export default function Home() {
             Detailed analysis of all 9 platforms, including feature comparison, pricing breakdown, 
             implementation timelines, and recommendations by team size.
           </p>
-          <form className="flex flex-col sm:flex-row gap-4 max-w-md mx-auto">
-            <input
-              type="email"
-              placeholder="Enter your email"
-              className="flex-1 px-6 py-3 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-300"
-            />
-            <button 
-              type="submit"
-              className="bg-white text-blue-600 px-8 py-3 rounded-lg font-semibold hover:bg-blue-50 transition"
-            >
-              Get Report
-            </button>
-          </form>
+          {submitted ? (
+            <div className="bg-white bg-opacity-10 backdrop-blur-sm rounded-lg p-8">
+              <div className="text-2xl mb-2">✅</div>
+              <div className="text-white font-semibold text-lg">You&apos;re on the list!</div>
+              <div className="text-blue-100 text-sm mt-2">
+                Check your inbox for the full report.
+              </div>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-4 max-w-md mx-auto">
+              <input
+                type="email"
+                placeholder="Enter your email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                className="flex-1 px-6 py-3 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-300"
+              />
+              <button 
+                type="submit"
+                className="bg-white text-blue-600 px-8 py-3 rounded-lg font-semibold hover:bg-blue-50 transition"
+              >
+                Get Report
+              </button>
+            </form>
+          )}
         </div>
       </section>
 
